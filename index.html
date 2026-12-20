@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQ/MNQ Signals · Track record</title>
+<meta name="description" content="Every NQ/MNQ signal, wins and losses, updated automatically after each close.">
+<style>
+:root{--bg:#0e1621;--card:#182533;--line:#24384c;--line2:#1f3245;--txt:#f1f4f7;--sub:#c9d6e2;--mute:#8fa3b8;--acc:#6ab3f3;--win:#5fd38d;--loss:#ff8a7a;--mono:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 var(--sans)}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 48px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{margin:0 0 6px;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{margin:0;font-size:34px;line-height:1.2}
+.lead{margin:8px 0 0;color:var(--sub);max-width:720px}
+.upd{color:var(--mute);font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:12px;width:max-content;max-width:100%;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:9px 16px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap}
+.tabs button[aria-selected=true]{background:#24384c;color:var(--txt)}
+.tabs button:focus-visible{outline:2px solid var(--acc)}
+.card{background:var(--card);border-radius:14px;padding:18px 20px}
+.note{background:#132030;border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--sub);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.k{margin:0 0 6px;font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.v{margin:0;font:700 24px/1.2 var(--mono)}
+.s{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+h2{margin:0 0 12px;font-size:19px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:14px/1.4 var(--mono);color:#e8edf2}
+th{font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:right;padding:8px 10px;border-bottom:1px solid #2b3f53;white-space:nowrap}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.win{color:var(--win)}.loss{color:var(--loss)}
+.chart svg{display:block;width:100%;height:auto}
+.legal{font-size:12.5px;line-height:1.6;color:var(--mute)}
+.legal.caps{text-transform:none;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--sub)}
+.empty{color:var(--sub);text-align:center;padding:36px 16px}
+footer{border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:640px){h1{font-size:28px}table{font-size:12.5px}th,td{padding:7px 6px}th{font-size:10.5px}.opt{display:none}.v{font-size:21px}}
+section{display:flex;flex-direction:column;gap:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div>
+      <p class="eyebrow">NQ/MNQ Signals</p>
+      <h1>Track record</h1>
+      <p class="lead">Every signal, wins and losses. Nothing is removed or edited. Updated automatically after each close.</p>
+    </div>
+    <div class="upd" id="updated">Loading…</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Record type">
+    <button role="tab" id="tab-live" aria-selected="true" data-sec="live">Live</button>
+    <button role="tab" id="tab-forward" aria-selected="false" data-sec="forward">Forward test</button>
+    <button role="tab" id="tab-backtest" aria-selected="false" data-sec="backtest">Backtest</button>
+  </nav>
+
+  <section id="sec-live" role="tabpanel" aria-labelledby="tab-live"></section>
+  <section id="sec-forward" role="tabpanel" aria-labelledby="tab-forward" hidden></section>
+  <section id="sec-backtest" role="tabpanel" aria-labelledby="tab-backtest" hidden></section>
+
+  <footer class="legal">
+    <p>Results are in NQ index points. Dollar figures are per 1 MNQ contract (1 point = $2) and are before commissions, fees and slippage unless stated. Your own fills will differ.</p>
+    <p>Futures trading involves substantial risk of loss and is not suitable for everyone. Past and simulated results do not guarantee future results. Signals are general information, not individual advice. We don't place trades, connect to accounts or provide trading software. Any automation is your own choice and responsibility.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+const LEGEND = "Hypothetical or simulated performance results have certain limitations. Unlike an actual performance record, simulated results do not represent actual trading. Also, since the trades have not been executed, the results may have under-or-over compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profit or losses similar to those shown.";
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+// ---------- tiny DOM helpers (textContent only) ----------
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (v !== null && v !== undefined) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const svgNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs) { const e = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
+
+// ---------- formatting ----------
+const minus = "\u2212";
+function num(x, d = 2) { return Math.abs(x).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+function signed(x, d = 2) { return (x > 0 ? "+" : x < 0 ? minus : "") + num(x, d); }
+function usd(x) { return (x < 0 ? minus : x > 0 ? "+" : "") + "$" + num(x, 0); }
+function cls(x) { return x > 0 ? "win" : x < 0 ? "loss" : ""; }
+function pd(s) { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d || 1)); }
+function dayTxt(s) { const d = pd(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
+function monTxt(key) { const [y, m] = key.split("-"); return `${MON[+m - 1]} ${y}`; }
+function weekKey(s) { const d = pd(s); const wd = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - wd); return d.toISOString().slice(0, 10); }
+
+// ---------- stats ----------
+function stats(trades) {
+  let cum = 0, peak = 0, dd = 0, ddFrom = null, ddTo = null, peakAt = null;
+  const curve = [0];
+  for (const t of trades) {
+    cum += t.pts; curve.push(cum);
+    if (cum > peak) { peak = cum; peakAt = t.d; }
+    if (peak - cum > dd) { dd = peak - cum; ddFrom = peakAt; ddTo = t.d; }
+  }
+  const won = trades.filter(t => t.pts > 0), lost = trades.filter(t => t.pts <= 0);
+  const gw = won.reduce((a, t) => a + t.pts, 0), gl = -lost.reduce((a, t) => a + t.pts, 0);
+  return {n: trades.length, won: won.length, lost: lost.length, net: cum, dd, ddFrom, ddTo, curve,
+          pf: gl > 0 ? gw / gl : null, avgW: won.length ? gw / won.length : null, avgL: lost.length ? -gl / lost.length : null};
+}
+function groupBy(trades, keyFn) {
+  const m = new Map();
+  for (const t of trades) { const k = keyFn(t.d); if (!m.has(k)) m.set(k, []); m.get(k).push(t); }
+  return [...m.entries()];
+}
+
+// ---------- components ----------
+function tile(k, v, vcls, s) { return el("div", {class: "card"}, el("p", {class: "k"}, k), el("p", {class: "v " + (vcls || "")}, v), s ? el("p", {class: "s"}, s) : null); }
+
+function chart(values, labels, opts) {
+  const narrow = window.innerWidth < 640, W = narrow ? 420 : 1000, H = narrow ? 240 : 280;
+  const P = {l: narrow ? 50 : 64, r: 10, t: 16, b: 30};
+  const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
+  const span = hi - lo || 1;
+  const x = i => P.l + (values.length > 1 ? i * (W - P.l - P.r) / (values.length - 1) : 0);
+  const y = v => P.t + (hi - v) * (H - P.t - P.b) / span;
+  const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.aria});
+  const step = niceStep(span / 4);
+  for (let g = Math.ceil(lo / step) * step; g <= hi + 1e-9; g += step) {
+    s.append(sv("line", {x1: P.l, x2: W - P.r, y1: y(g), y2: y(g), stroke: g === 0 ? "#3a5470" : "#24384c", "stroke-width": 1}));
+    const t = sv("text", {x: P.l - 8, y: y(g) + 4, "text-anchor": "end", fill: "#8fa3b8", "font-size": 12, "font-family": "ui-monospace,monospace"});
+    t.textContent = opts.fmt(g); s.append(t);
+  }
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  s.append(sv("polygon", {points: `${x(0)},${y(0)} ${pts} ${x(values.length - 1)},${y(0)}`, fill: "#6ab3f3", "fill-opacity": .12}));
+  s.append(sv("polyline", {points: pts, fill: "none", stroke: "#6ab3f3", "stroke-width": 3, "stroke-linejoin": "round"}));
+  if (opts.dd) {
+    const [a, b] = opts.dd;
+    s.append(sv("line", {x1: x(a), y1: y(values[a]), x2: x(b), y2: y(values[b]), stroke: "#ff8a7a", "stroke-width": 3, "stroke-dasharray": "6 5"}));
+    s.append(sv("circle", {cx: x(b), cy: y(values[b]), r: 5, fill: "#ff8a7a"}));
+  }
+  s.append(sv("circle", {cx: x(values.length - 1), cy: y(values[values.length - 1]), r: 5, fill: "#6ab3f3"}));
+  const n = labels.length, idx = n <= 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1];
+  for (const i of [...new Set(idx)]) {
+    const t = sv("text", {x: x(i), y: H - 8, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle", fill: "#8fa3b8", "font-size": 12, "font-family": "ui-monospace,monospace"});
+    t.textContent = labels[i] || ""; s.append(t);
+  }
+  return el("div", {class: "chart"}, s);
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function ddIndex(curve) {
+  let peak = 0, pi = 0, best = 0, a = 0, b = 0;
+  curve.forEach((v, i) => { if (v > peak) { peak = v; pi = i; } if (peak - v > best) { best = peak - v; a = pi; b = i; } });
+  return best > 0 ? [a, b] : null;
+}
+function table(head, rows, opt = []) {
+  const o = i => opt.includes(i) ? "opt" : "";
+  return el("div", {class: "tw"}, el("table", {},
+    el("thead", {}, el("tr", {}, head.map((h, i) => el("th", {class: o(i)}, h)))),
+    el("tbody", {}, rows.map(r => el("tr", {}, r.map((c, i) => Array.isArray(c) ? el("td", {class: (c[1] + " " + o(i)).trim()}, c[0]) : el("td", {class: o(i)}, c)))))));
+}
+
+// ---------- live / forward ----------
+function renderSignals(root, sec, kind) {
+  root.replaceChildren();
+  const isLive = kind === "live";
+  if (isLive) root.append(el("p", {class: "note"}, "Signals exactly as posted to members, measured from the reference price at signal time to the exit. Before commissions, fees and slippage."));
+  else root.append(el("p", {class: "note"}, `Forward test (hypothetical): signals generated in real time from ${dayTxt(sec.start)} to ${dayTxt(sec.end)}, after the backtest period and before the channel opened. They were not posted to members and not traded. Measured with the same rules as the live record. Kept separate from the live record.`));
+  const trades = sec.trades || [];
+  if (!trades.length) {
+    root.append(el("div", {class: "card empty"}, isLive
+      ? (sec.start ? `The live record started on ${dayTxt(sec.start)}. The first signal appears here as soon as it closes.` : "The live record starts with the first signal. It appears here as soon as it closes.")
+      : "No forward-test signals yet."));
+    if (!isLive) root.append(el("p", {class: "legal caps"}, LEGEND));
+    return;
+  }
+  const S = stats(trades), wr = Math.round(100 * S.won / S.n);
+  const days = (sec.notrade || []).length, voids = (sec.void || []).length;
+  root.append(el("div", {class: "tiles"},
+    tile("Net result", signed(S.net), cls(S.net), `points · ${usd(S.net * 2)} per 1 MNQ`),
+    tile("Signals", String(S.n), "", `${S.won} won · ${S.lost} lost`),
+    tile("Win rate", wr + "%", "", sec.avg_win_r !== null && sec.avg_win_r !== undefined ? `avg ${signed(sec.avg_win_r)} R / ${signed(sec.avg_loss_r ?? 0)} R` : ""),
+    tile("Profit factor", S.pf === null ? "–" : num(S.pf), "", "won pts ÷ lost pts"),
+    tile("Max drawdown", S.dd ? minus + num(S.dd) : "0.00", S.dd ? "loss" : "", `points, peak to low · $${num(S.dd * 2, 0)} per MNQ`),
+    tile("Avg win / loss", `${S.avgW === null ? "–" : signed(S.avgW)} / ${S.avgL === null ? "–" : signed(S.avgL)}`, "", "points"),
+  ));
+  if (days || voids) root.append(el("p", {class: "s"}, [days ? `${days} day${days > 1 ? "s" : ""} with no trade` : null, voids ? `${voids} day${voids > 1 ? "s" : ""} with no signal sent (late or bad data, never counted as a win)` : null].filter(Boolean).join(" · ")));
+  const labels = ["Start", ...trades.map(t => dayTxt(t.d))];
+  root.append(el("div", {class: "card"}, el("h2", {}, "Cumulative points"),
+    chart(S.curve, labels, {aria: `Cumulative points from 0 to ${signed(S.net)} over ${S.n} signals; max drawdown ${num(S.dd)} points`, fmt: v => (v < 0 ? minus : "") + num(v, 0), dd: ddIndex(S.curve)})));
+  const byMonth = groupBy(trades, d => d.slice(0, 7)).map(([k, ts]) => { const s = stats(ts); return [monTxt(k), s.n, s.won, [signed(s.net), cls(s.net)], [usd(s.net * 2), cls(s.net)]]; });
+  const byWeek = groupBy(trades, weekKey).slice(-12).reverse().map(([k, ts]) => { const s = stats(ts); return [dayTxt(k), s.n, s.won, [signed(s.net), cls(s.net)]]; });
+  root.append(el("div", {class: "grid2"},
+    el("div", {class: "card"}, el("h2", {}, "By month"), table(["Month", "Signals", "Won", "Net pts", "$ / MNQ"], byMonth, [2])),
+    el("div", {class: "card"}, el("h2", {}, "By week"), table(["Week of", "Signals", "Won", "Net pts"], byWeek))));
+  let cum = 0;
+  const rows = trades.map((t, i) => { cum += t.pts; return [isLive ? "#" + String(t.no ?? i + 1).padStart(4, "0") : String(i + 1), dayTxt(t.d), t.side, t.exit === "STOP" ? "Stop" : "Time exit", [signed(t.pts), cls(t.pts)], [usd(t.pts * 2), cls(t.pts)], [signed(cum), cls(cum)]]; }).reverse();
+  root.append(el("div", {class: "card"}, el("h2", {}, "Every trade"), table(["#", "Date", "Side", "Exit", "Pts", "$ / MNQ", "Total pts"], rows, [0, 3, 6])));
+  if (!isLive) root.append(el("p", {class: "legal caps"}, LEGEND));
+}
+
+// ---------- backtest ----------
+function parseCSV(text) {
+  const [head, ...lines] = text.trim().split(/\r?\n/);
+  const keys = head.split(",");
+  return lines.map(l => Object.fromEntries(l.split(",").map((v, i) => [keys[i], i ? +v : v])));
+}
+function renderBacktest(root, rows) {
+  root.replaceChildren();
+  root.append(el("p", {class: "note"}, "Backtest (hypothetical), May 2019 to 25 Nov 2026. Shown from MNQ's launch (May 2019). Simulated on 1 MNQ contract after commission and slippage assumptions. These trades were not executed."));
+  root.append(el("p", {class: "legal caps"}, LEGEND));
+  const trades = rows.reduce((a, r) => a + r.trades, 0), last = rows[rows.length - 1];
+  const years = groupBy(rows.map(r => ({d: r.month, ...r})), d => d.slice(0, 4)).map(([y, rs]) => {
+    const R = rs.reduce((a, r) => a + r.result_R, 0), $ = rs.reduce((a, r) => a + r.month_usd_1mnq, 0), n = rs.reduce((a, r) => a + r.trades, 0);
+    return [y + (y === "2019" ? " (May–Dec)" : y === last.month.slice(0, 4) ? " (to 25 Nov)" : ""), n, [signed(R, 1) + " R", cls(R)], [usd($), cls($)]];
+  });
+  root.append(el("div", {class: "tiles"},
+    tile("Simulated trades", trades.toLocaleString("en-US"), "", "at most one a day"),
+    tile("Winning trades", "≈46%", "", "of simulated trades"),
+    tile("Average per trade", "+0.12 R", "win", "R = the stop distance"),
+    tile("Net result, 1 MNQ", usd(last.cum_usd_1mnq), cls(last.cum_usd_1mnq), `${signed(last.cum_R, 1)} R in total`),
+    tile("Worst drawdown", minus + "22.7 R", "loss", "Feb 2020 – Mar 2021 · $5,140 per MNQ at the time"),
+    tile("Losing year", "2020", "loss", "−13.4 R · −$3,139"),
+  ));
+  const curve = [0, ...rows.map(r => r.cum_usd_1mnq)], labels = ["May 2019", ...rows.map(r => monTxt(r.month))];
+  root.append(el("div", {class: "card"}, el("h2", {}, "Cumulative result, $ per 1 MNQ (hypothetical)"),
+    chart(curve, labels, {aria: `Hypothetical cumulative result from $0 to ${usd(last.cum_usd_1mnq)} per MNQ, May 2019 to Nov 2026`, fmt: v => v === 0 ? "$0" : (v < 0 ? minus : "") + "$" + Math.abs(v / 1000).toFixed(0) + "k", dd: ddIndex(curve)})));
+  root.append(el("div", {class: "card"}, el("h2", {}, "By year (hypothetical)"), table(["Year", "Trades", "Result", "$ / MNQ"], years)));
+  root.append(el("p", {class: "s"}, "Month-end figures. The worst drawdown above is measured trade by trade. In today's NQ price range the same drawdown would be about $13,400 per MNQ."));
+}
+
+// ---------- boot ----------
+const tabs = [...document.querySelectorAll(".tabs button")];
+function show(sec) {
+  for (const b of tabs) { const on = b.dataset.sec === sec; b.setAttribute("aria-selected", on); document.getElementById("sec-" + b.dataset.sec).hidden = !on; }
+  history.replaceState(null, "", "#" + sec);
+}
+tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.sec)));
+
+async function load() {
+  const bust = "?t=" + Math.floor(Date.now() / 60000);
+  const [res, bt] = await Promise.all([
+    fetch("data/results.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch("data/backtest_monthly.csv").then(r => r.ok ? r.text() : null).catch(() => null)]);
+  document.getElementById("updated").textContent = res ? "Updated " + res.updated_et : "Results temporarily unavailable";
+  if (res) {
+    renderSignals(document.getElementById("sec-live"), res.live || {trades: []}, "live");
+    if (res.forward) renderSignals(document.getElementById("sec-forward"), res.forward, "forward");
+    else document.getElementById("tab-forward").hidden = true;
+  }
+  if (bt) renderBacktest(document.getElementById("sec-backtest"), parseCSV(bt));
+  const want = location.hash.slice(1);
+  const hasLive = res && res.live && res.live.trades && res.live.trades.length;
+  show(["live", "forward", "backtest"].includes(want) ? want : hasLive || !(res && res.forward) ? "live" : "forward");
+}
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>
