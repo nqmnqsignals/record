@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "updated_utc": "2026-12-20T05:41:17Z",
+ "updated_et": "Sun 20 Dec 2026, 00:41 ET",
+ "usd_per_point_mnq": 2,
+ "forward": {
+  "start": "2026-11-26",
+  "end": "2026-12-18",
+  "trades": [
+   {
+    "d": "2026-11-27",
+    "side": "SHORT",
+    "exit": "STOP",
+    "pts": -311.5
+   },
+   {
+    "d": "2026-12-01",
+    "side": "SHORT",
+    "exit": "STOP",
+    "pts": -303.25
+   },
+   {
+    "d": "2026-12-03",
+    "side": "LONG",
+    "exit": "TIME",
+    "pts": 222.25
+   },
+   {
+    "d": "2026-12-04",
+    "side": "LONG",
+    "exit": "STOP",
+    "pts": -280.25
+   },
+   {
+    "d": "2026-12-07",
+    "side": "SHORT",
+    "exit": "TIME",
+    "pts": 53.25
+   },
+   {
+    "d": "2026-12-10",
+    "side": "LONG",
+    "exit": "STOP",
+    "pts": -266.5
+   },
+   {
+    "d": "2026-12-15",
+    "side": "SHORT",
+    "exit": "TIME",
+    "pts": 197.75
+   },
+   {
+    "d": "2026-12-16",
+    "side": "SHORT",
+    "exit": "STOP",
+    "pts": -269.25
+   },
+   {
+    "d": "2026-12-17",
+    "side": "LONG",
+    "exit": "TIME",
+    "pts": 585.0
+   },
+   {
+    "d": "2026-12-18",
+    "side": "LONG",
+    "exit": "TIME",
+    "pts": 416.75
+   }
+  ],
+  "notrade": [
+   "2026-11-26",
+   "2026-11-30",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-14"
+  ],
+  "void": [
+   "2026-12-02",
+   "2026-12-11"
+  ],
+  "avg_r": 0.04,
+  "avg_win_r": 1.08,
+  "avg_loss_r": -1.0
+ },
+ "live": {
+  "start": null,
+  "trades": [],
+  "notrade": [],
+  "void": [],
+  "avg_r": null,
+  "avg_win_r": null,
+  "avg_loss_r": null
+ }
+}
