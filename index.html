@@ -169,7 +169,7 @@ function renderSignals(root, sec, kind) {
   root.replaceChildren();
   const isLive = kind === "live";
   if (isLive) root.append(el("p", {class: "note"}, "Signals exactly as posted to members, measured from the reference price at signal time to the exit. Before commissions, fees and slippage."));
-  else root.append(el("p", {class: "note"}, `Forward test (hypothetical): signals generated in real time from ${dayTxt(sec.start)} to ${dayTxt(sec.end)}, after the backtest period and before the channel opened. They were not posted to members and not traded. Measured with the same rules as the live record. Kept separate from the live record.`));
+  else root.append(el("p", {class: "note"}, `Forward test: signals generated in real time on the live NQ feed from ${dayTxt(sec.start)} to ${dayTxt(sec.end)}, after the backtest period and before launch. They were not sent to members or traded, so they are labelled hypothetical. Measured with the same rules as the live record and kept separate from it.`));
   const trades = sec.trades || [];
   if (!trades.length) {
     root.append(el("div", {class: "card empty"}, isLive
@@ -211,7 +211,7 @@ function parseCSV(text) {
 }
 function renderBacktest(root, rows) {
   root.replaceChildren();
-  root.append(el("p", {class: "note"}, "Backtest (hypothetical), May 2019 to 25 Nov 2026. Shown from MNQ's launch (May 2019). Simulated on 1 MNQ contract after commission and slippage assumptions. These trades were not executed."));
+  root.append(el("p", {class: "note"}, "Backtest (hypothetical), May 2019 to 25 Nov 2026. Simulated on real historical NQ market data (1-minute bars to March 2021, tick data since). Shown from MNQ's launch (May 2019). 1 MNQ contract, after commission and slippage assumptions. These trades were not executed."));
   root.append(el("p", {class: "legal caps"}, LEGEND));
   const trades = rows.reduce((a, r) => a + r.trades, 0), last = rows[rows.length - 1];
   const years = groupBy(rows.map(r => ({d: r.month, ...r})), d => d.slice(0, 4)).map(([y, rs]) => {
@@ -227,7 +227,7 @@ function renderBacktest(root, rows) {
     tile("Losing year", "2020", "loss", "−13.4 R · −$3,139"),
   ));
   const curve = [0, ...rows.map(r => r.cum_usd_1mnq)], labels = ["May 2019", ...rows.map(r => monTxt(r.month))];
-  root.append(el("div", {class: "card"}, el("h2", {}, "Cumulative result, $ per 1 MNQ (hypothetical)"),
+  root.append(el("div", {class: "card"}, el("h2", {}, "Cumulative result, $ per 1 MNQ (hypothetical, real market data)"),
     chart(curve, labels, {aria: `Hypothetical cumulative result from $0 to ${usd(last.cum_usd_1mnq)} per MNQ, May 2019 to Nov 2026`, fmt: v => v === 0 ? "$0" : (v < 0 ? minus : "") + "$" + Math.abs(v / 1000).toFixed(0) + "k", dd: ddIndex(curve)})));
   root.append(el("div", {class: "card"}, el("h2", {}, "By year (hypothetical)"), table(["Year", "Trades", "Result", "$ / MNQ"], years)));
   root.append(el("p", {class: "s"}, "Month-end figures. The worst drawdown above is measured trade by trade. In today's NQ price range the same drawdown would be about $13,400 per MNQ."));
