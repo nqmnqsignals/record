@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_utc": "2026-12-20T05:41:17Z",
- "updated_et": "Sun 20 Dec 2026, 00:41 ET",
+ "updated_utc": "2026-12-21T20:30:16Z",
+ "updated_et": "Mon 21 Dec 2026, 15:30 ET",
  "usd_per_point_mnq": 2,
  "forward": {
   "start": "2026-11-26",
@@ -84,9 +84,11 @@
   "avg_loss_r": -1.0
  },
  "live": {
-  "start": null,
+  "start": "2026-12-21",
   "trades": [],
-  "notrade": [],
+  "notrade": [
+   "2026-12-21"
+  ],
   "void": [],
   "avg_r": null,
   "avg_win_r": null,
