@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_utc": "2026-12-21T20:30:16Z",
- "updated_et": "Mon 21 Dec 2026, 15:30 ET",
+ "updated_utc": "2026-12-22T20:30:10Z",
+ "updated_et": "Tue 22 Dec 2026, 15:30 ET",
  "usd_per_point_mnq": 2,
  "forward": {
   "start": "2026-11-26",
@@ -85,13 +85,21 @@
  },
  "live": {
   "start": "2026-12-21",
-  "trades": [],
+  "trades": [
+   {
+    "d": "2026-12-22",
+    "side": "SHORT",
+    "exit": "TIME",
+    "pts": -17.25,
+    "no": 1
+   }
+  ],
   "notrade": [
    "2026-12-21"
   ],
   "void": [],
-  "avg_r": null,
+  "avg_r": -0.07,
   "avg_win_r": null,
-  "avg_loss_r": null
+  "avg_loss_r": -0.07
  }
 }
