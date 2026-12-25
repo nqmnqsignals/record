@@ -211,26 +211,26 @@ function parseCSV(text) {
 }
 function renderBacktest(root, rows) {
   root.replaceChildren();
-  root.append(el("p", {class: "note"}, "Backtest (hypothetical), May 2019 to 25 Nov 2026. Simulated on real historical NQ market data (1-minute bars to March 2021, tick data since). Shown from MNQ's launch (May 2019). 1 MNQ contract, after commission and slippage assumptions. These trades were not executed."));
+  root.append(el("p", {class: "note"}, "Backtest (hypothetical), 1 January 2014 to 25 Nov 2026. Earlier testing covered only part of 2013 and is not shown. Simulated on real historical NQ market data. MNQ launched in May 2019; dollar results before then are NQ prices at MNQ size. 1 MNQ contract, after commission and slippage assumptions. These trades were not executed."));
   root.append(el("p", {class: "legal caps"}, LEGEND));
   const trades = rows.reduce((a, r) => a + r.trades, 0), last = rows[rows.length - 1];
   const years = groupBy(rows.map(r => ({d: r.month, ...r})), d => d.slice(0, 4)).map(([y, rs]) => {
     const R = rs.reduce((a, r) => a + r.result_R, 0), $ = rs.reduce((a, r) => a + r.month_usd_1mnq, 0), n = rs.reduce((a, r) => a + r.trades, 0);
-    return [y + (y === "2019" ? " (May–Dec)" : y === last.month.slice(0, 4) ? " (to 25 Nov)" : ""), n, [signed(R, 1) + " R", cls(R)], [usd($), cls($)]];
+    return [y + (y === last.month.slice(0, 4) ? " (to 25 Nov)" : ""), n, [signed(R, 1) + " R", cls(R)], [usd($), cls($)]];
   });
   root.append(el("div", {class: "tiles"},
     tile("Simulated trades", trades.toLocaleString("en-US"), "", "at most one a day"),
-    tile("Winning trades", "≈46%", "", "of simulated trades"),
-    tile("Average per trade", "+0.12 R", "win", "R = the stop distance"),
+    tile("Winning trades", "≈47%", "", "of simulated trades"),
+    tile("Average per trade", "+0.11 R", "win", "R = the stop distance"),
     tile("Net result, 1 MNQ", usd(last.cum_usd_1mnq), cls(last.cum_usd_1mnq), `${signed(last.cum_R, 1)} R in total`),
-    tile("Worst drawdown", minus + "22.7 R", "loss", "Feb 2020 – Mar 2021 · $5,140 per MNQ at the time"),
-    tile("Losing year", "2020", "loss", "−13.4 R · −$3,139"),
+    tile("Worst drawdown", minus + "27.4 R", "loss", "Feb 2020 – Mar 2021 · largest $ drawdown $5,633 per MNQ"),
+    tile("Losing year", "2020", "loss", "−13.4 R · −$3,142"),
   ));
-  const curve = [0, ...rows.map(r => r.cum_usd_1mnq)], labels = ["May 2019", ...rows.map(r => monTxt(r.month))];
+  const curve = [0, ...rows.map(r => r.cum_usd_1mnq)], labels = ["Jan 2014", ...rows.map(r => monTxt(r.month))];
   root.append(el("div", {class: "card"}, el("h2", {}, "Cumulative result, $ per 1 MNQ (hypothetical, real market data)"),
-    chart(curve, labels, {aria: `Hypothetical cumulative result from $0 to ${usd(last.cum_usd_1mnq)} per MNQ, May 2019 to Nov 2026`, fmt: v => v === 0 ? "$0" : (v < 0 ? minus : "") + "$" + Math.abs(v / 1000).toFixed(0) + "k", dd: ddIndex(curve)})));
+    chart(curve, labels, {aria: `Hypothetical cumulative result from $0 to ${usd(last.cum_usd_1mnq)} per MNQ, January 2014 to Nov 2026`, fmt: v => v === 0 ? "$0" : (v < 0 ? minus : "") + "$" + Math.abs(v / 1000).toFixed(0) + "k", dd: ddIndex(curve)})));
   root.append(el("div", {class: "card"}, el("h2", {}, "By year (hypothetical)"), table(["Year", "Trades", "Result", "$ / MNQ"], years)));
-  root.append(el("p", {class: "s"}, "Month-end figures. The worst drawdown above is measured trade by trade. In today's NQ price range the same drawdown would be about $13,400 per MNQ."));
+  root.append(el("p", {class: "s"}, "Month-end figures. The worst drawdown above is measured trade by trade. In today's NQ price range the same drawdown would be about $16,200 per MNQ."));
 }
 
 // ---------- boot ----------
